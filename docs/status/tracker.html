@@ -122,7 +122,7 @@
   <header class="top">
     <div>
       <h1>TABLE MOUNTAIN WINGSUIT<br>BUILD TRACKER</h1>
-      <p class="sub">v0.1 shipped with stages 0 to 6. v0.2 alpha is live as <b>v0.2.0-alpha.8</b>: touch controls (7), mobile start-up fix (7b), new pilot, canopy and dynamic glide (8), tester fixes, instant restart, phone resolution and risk scoring (9), per-exit challenges with medals, Zen mode and Copy result (10), and a flare cue and landing-ring hint from a tester's video (alpha.8). Every stage is merged and its session archived. What is left is in <b>Open items</b>. Plan details live in the repo under <code>PLAN.md</code> and <code>docs/</code>.</p>
+      <p class="sub">v0.1 shipped with stages 0 to 6. v0.2 alpha is live as <b>v0.2.0-alpha.9</b>: touch controls (7), mobile start-up fix (7b), new pilot, canopy and dynamic glide (8), tester fixes, instant restart, phone resolution and risk scoring (9), per-exit challenges with medals, Zen mode and Copy result (10), a flare cue and landing-ring hint from a tester's video (alpha.8), and a wider flare window (alpha.9). Every stage is merged and its session archived. What is left is in <b>Open items</b>. Plan details live in the repo under <code>PLAN.md</code> and <code>docs/</code>.</p>
     </div>
     <div class="meter" aria-live="polite">
       <div class="lbl"><span>STAGES DONE</span><b id="m-stages">0 / 7</b></div>
@@ -147,11 +147,11 @@
         <h2>Open items</h2>
         <p class="sub" style="margin:8px 0 10px">As of 2026-12-22, after Stage 10. Source: <code>docs/status/playtest-notes.md</code>, <code>docs/04-roadmap.md</code>, the feedback sheet.</p>
         <div class="next">
-          <div class="item blk"><b>Needs you</b>Fly v0.2.0-alpha.8 on your phone with <code>?dev=1</code> and screenshot 30 s in: the overlay's <code>res</code> line, steady fps with the new pilot, and one tap through the first-flight controls card. Then fly the Platteklip gully low once for the near-miss stamps, and tap COPY RESULT on the results screen to see COPIED with a real clipboard.</div>
+          <div class="item blk"><b>Needs you</b>Fly v0.2.0-alpha.9 on your phone with <code>?dev=1</code> and screenshot 30 s in: the overlay's <code>res</code> line, steady fps with the new pilot, and one tap through the first-flight controls card. Then fly the Platteklip gully low once for the near-miss stamps, and tap COPY RESULT on the results screen to see COPIED with a real clipboard.</div>
           <div class="item blk"><b>Needs you</b>Get more testers: 1 form response so far (Mac, Safari). Feedback round 1 needs about 5 to 10 before the next stage is chosen from it.</div>
           <div class="item"><b>Needs a person, any time</b>Headphones mix, a real gamepad, mouse pointer lock, Edge, Firefox and iOS Safari, and a low beach pass with ground effect on (<code>GROUND_EFFECT.maxLiftGain</code> 0.3).</div>
           <div class="item"><b>Balance watch</b>Open-slope proximity now pays about 22 points a second at 10 m (the gully 87). If testers say proximity feels dead, raise <code>SCORING.proximity.riskFloor</code> from 0.25 toward 0.6.</div>
-          <div class="item"><b>Flare watch</b>A held flare lands soft only if started between 2 and 3.5 m; at 6 m or higher it crashes. The beep now fires at 3.5 m. If testers still crash under canopy, widen the window in <code>src/flight/tuning.ts</code> (playtest note 30).</div>
+          <div class="item"><b>Flare watch</b>Since alpha.9 a flare started 5 to 10 m up lands hard instead of crashing; soft still needs 2 to 3.5 m (the beep), and no flare still crashes. Watch whether paid testers land under canopy now.</div>
           <div class="item"><b>Challenge watch</b>The hard tiers (Gully skimmer, Close calls, Glen pinpoint gold) are estimates the autopilot cannot reach. Loosen them in <code>data/challenges.json</code> if testers never get a medal there.</div>
           <div class="item run"><b>Next build candidates</b>Beginner assist, a first-flight tutorial overlay, radial speed blur, and an anonymous play counter.</div>
         </div>
