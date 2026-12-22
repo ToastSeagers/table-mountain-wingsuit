@@ -53,6 +53,10 @@ Trigger volumes are axis-aligned boxes in world space in `data/triggers.json`, a
 - Entry screen appears only when the run makes the table.
 - Also store the best `RunResult` per exit (with replay) for a future ghost mode.
 
+### 3a. Zen mode and medals (Stage 10)
+
+Zen mode (a Settings toggle, `Settings.zenMode`) hides the running score, the proximity bar and every points stamp, and the results show the exit, the landing zone and air time only. A Zen run is still scored internally (the replay and best run are kept), but it never asks for initials and earns no medals. Per-exit challenges and medals are in `docs/design/challenges.md`.
+
 ## 4. HUD during flight
 
 Minimal. Airspeed (km/h), AGL (m), glide ratio, elapsed time, and a small running score that only appears when it changes. Altimeter beeps are audio only. A thin "line" indicator shows proximity building when under 50 m; it fills faster the more closed in the pilot is. A `NEAR MISS` stamp appears with each near miss. Nothing flashes except the deploy warning under 160 m.

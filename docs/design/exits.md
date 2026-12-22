@@ -30,6 +30,8 @@ Owner: Stage 4 (data), Stage 1 (checkpoint verification). The three v0.1 launch 
 
 Unlocks: Exit 1 always open. Exit 2 and Exit 3 open after any completed run from Exit 1 (not a score threshold; we want people flying, not grinding).
 
+Challenges (Stage 10): each exit has three optional challenges with bronze, silver and gold medals, in `data/challenges.json`; rules and the table are in `docs/design/challenges.md`. Medals never gate unlocks.
+
 ## 2. Landing zones (v0.1)
 
 These are real open areas used by the paragliding community around the mountain, which makes them plausible and recognisable. Positions approximate; refine in Stage 1 on imagery.
