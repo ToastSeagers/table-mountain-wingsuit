@@ -1,0 +1,18 @@
+the-table h265 -> camps-bay-beach: landed soft zone=camps-bay-beach flight=130.8s air=47.9s total=7634 prox=0 nm=0 bonuses=clean,apostles,beach
+the-table h265 -> the-glen: landed soft zone=the-glen flight=89.9s air=63.4s total=8045 prox=0 nm=0 bonuses=clean,late
+  easy   Beach landing        zoneDistanceM B 120 S 60 G 25  autopilot: silver (31.5, h265 -> camps-bay-beach)
+  medium Apostles traverse    total         B 6000 S 8500 G 11000 (skilled)  autopilot: bronze (7634.0, h265 -> camps-bay-beach)
+  hard   Glen pinpoint        zoneDistanceM B 25 S 12 G 5 (skilled)  autopilot: silver (8.3, h265 -> the-glen)
+platteklip h350 -> upper-orange: landed soft zone=upper-orange flight=210.6s air=7.1s total=5376 prox=0 nm=0 bonuses=clean
+platteklip h350 -> uct-fields: landed soft zone=null flight=108.6s air=7.1s total=2551 prox=0 nm=0 bonuses=clean,gorge
+platteklip h350 -> tafelberg-road: landed soft zone=tafelberg-road flight=115.7s air=7.1s total=4031 prox=0 nm=0 bonuses=clean
+  easy   City field           zoneDistanceM B 55 S 30 G 12  autopilot: silver (26.2, h350 -> upper-orange)
+  medium Through the gorge    total         B 2500 S 5000 G 7500 (skilled)  autopilot: bronze (2551.0, h350 -> uct-fields)
+  hard   Gully skimmer        proximity     B 400 S 1000 G 2000 (skilled)  autopilot: none (0.0, h350 -> upper-orange)
+lions-head h275 -> sea-point-prom: landed soft zone=null flight=26.1s air=9s total=1226 prox=0 nm=0 bonuses=clean
+lions-head h240 -> sea-point-prom: landed soft zone=null flight=30.0s air=9.7s total=1613 prox=0 nm=0 bonuses=clean,late
+lions-head h275 -> clifton: landed soft zone=clifton flight=126.8s air=9.2s total=4196 prox=0 nm=0 bonuses=clean
+lions-head h240 -> clifton: landed soft zone=clifton flight=75.0s air=31.8s total=5245 prox=0 nm=0 bonuses=clean
+  easy   Clifton landing      zoneDistanceM B 50 S 25 G 10  autopilot: gold (7.4, h240 -> clifton)
+  medium Clifton express      flightTimeS   B 90 S 72 G 60 (skilled)  autopilot: bronze (75.0, h240 -> clifton)
+  hard   Close calls          nearMisses    B 1 S 2 G 4 (skilled)  autopilot: none (0.0, h275 -> sea-point-prom)
