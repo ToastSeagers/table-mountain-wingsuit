@@ -238,7 +238,12 @@ export const CANOPY = {
 export const LANDING = {
   softMaxVerticalMps: 1.5,
   okMaxVerticalMps: 3,
-  hardMaxVerticalMps: 5,
+  // Was 5 (spec table). Raised 2026-12-22 after a tester crashed under canopy (playtest notes 26
+  // and 30): a held flare started at 6 to 10 m touches down at 5 to 7.4 m/s with the flare spent,
+  // which crashed. Now it lands hard, so an early flare costs points instead of the run. The soft
+  // window (hold from 2 to 3.5 m) and the crash for no flare (forward over crashForwardMps) are
+  // unchanged; a flare from 15 m or higher (about 8.3 m/s) still crashes.
+  hardMaxVerticalMps: 7.5,
   crashForwardMps: 9,
   /** Minimum safe deploy AGL (spec table, game rule). Below this `lowPull` is flagged. */
   minSafeDeployAglM: 120,

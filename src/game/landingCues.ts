@@ -3,8 +3,8 @@ import type { LandingZone } from '../types/game';
 /**
  * Below this AGL under canopy the HUD says "hold to flare now", blinks and beeps once. The
  * flare is a held, 3 s energy pool, and from full flight a hold started between 2 and 3.5 m
- * lands soft, 4 m ok, 5 m hard and 6 m or higher crashes (probed 2026-12-22 against the
- * Stage 8 model). Cueing at the top of the soft window leaves a normal 0.2 to 0.3 s reaction
+ * lands soft, 4 m ok, 5 to 10 m hard and 15 m or higher crashes (probed 2026-12-22; hard
+ * reaches 10 m since LANDING.hardMaxVerticalMps went from 5 to 7.5). Cueing at the top of the soft window leaves a normal 0.2 to 0.3 s reaction
  * (about 1 m of sink) inside it; landingCues.test.ts holds the cue height to a soft landing.
  */
 export const FLARE_NOW_AGL_M = 3.5;

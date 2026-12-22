@@ -41,7 +41,7 @@ Table Mountain context: western table edge at about 1,050 m to Camps Bay beach a
 | Brakes (hold) | forward 7 m/s, sink 3 m/s | Turns slower, steeper descent on release |
 | Turn rate | 60 deg/s at full input | Banked turns increase sink |
 | Flare | hold in the last 3 to 4 m | Vertical speed under 1.5 m/s and forward under 5 m/s = soft landing |
-| Landing classification | soft under 1.5 m/s vertical; ok under 3; hard under 5; crash above 5 or forward over 9 | Feeds `landingScore` |
+| Landing classification | soft under 1.5 m/s vertical; ok under 3; hard under 7.5; crash above 7.5 or forward over 9 | Feeds `landingScore`. Hard was under 5 until v0.2.0-alpha.9, raised so a flare started a few metres early (6 to 10 m) lands hard instead of crashing |
 | Wind | none in v0.1 | Roadmap |
 
 ## 4. Model structure
