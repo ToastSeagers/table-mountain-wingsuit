@@ -1,0 +1,100 @@
+{
+  "_comment": "Per-exit challenges with medals (Stage 10). Three per exit: one easy, one medium, one hard. Metrics: zoneDistanceM (touchdown to the zone centre, lower is better, needs zoneId), flightTimeS (exit to touchdown, lower is better, needs zoneId), total, proximity (proximity plus near misses), nearMisses, airTimeS (higher is better). zoneId means the run must land in that zone; bonus means it must earn that style bonus. goldSkilled marks a gold only a skilled human reaches. Thresholds and their reasons: docs/design/challenges.md; autopilot proof: tools/challenge-check.ts.",
+  "version": 1,
+  "challenges": [
+    {
+      "id": "table-beach",
+      "exitId": "the-table",
+      "level": "easy",
+      "name": "Beach landing",
+      "goal": "Land on Camps Bay Beach, near the middle",
+      "metric": "zoneDistanceM",
+      "zoneId": "camps-bay-beach",
+      "thresholds": { "bronze": 120, "silver": 60, "gold": 25 }
+    },
+    {
+      "id": "table-apostles",
+      "exitId": "the-table",
+      "level": "medium",
+      "name": "Apostles traverse",
+      "goal": "Fly the Apostles face and score big",
+      "metric": "total",
+      "bonus": "apostles",
+      "thresholds": { "bronze": 6000, "silver": 8500, "gold": 11000 },
+      "goldSkilled": true
+    },
+    {
+      "id": "table-glen",
+      "exitId": "the-table",
+      "level": "hard",
+      "name": "Glen pinpoint",
+      "goal": "Touch down on the Glen's centre spot",
+      "metric": "zoneDistanceM",
+      "zoneId": "the-glen",
+      "thresholds": { "bronze": 25, "silver": 12, "gold": 5 },
+      "goldSkilled": true
+    },
+    {
+      "id": "platteklip-field",
+      "exitId": "platteklip",
+      "level": "easy",
+      "name": "City field",
+      "goal": "Land on the Upper Orange Road field",
+      "metric": "zoneDistanceM",
+      "zoneId": "upper-orange",
+      "thresholds": { "bronze": 55, "silver": 30, "gold": 12 }
+    },
+    {
+      "id": "platteklip-gorge",
+      "exitId": "platteklip",
+      "level": "medium",
+      "name": "Through the gorge",
+      "goal": "Fly the gorge below the rims and score",
+      "metric": "total",
+      "bonus": "gorge",
+      "thresholds": { "bronze": 2500, "silver": 5000, "gold": 7500 },
+      "goldSkilled": true
+    },
+    {
+      "id": "platteklip-gully",
+      "exitId": "platteklip",
+      "level": "hard",
+      "name": "Gully skimmer",
+      "goal": "Proximity points: low and fast in the gully",
+      "metric": "proximity",
+      "thresholds": { "bronze": 400, "silver": 1000, "gold": 2000 },
+      "goldSkilled": true
+    },
+    {
+      "id": "lions-clifton",
+      "exitId": "lions-head",
+      "level": "easy",
+      "name": "Clifton landing",
+      "goal": "Land on Clifton Fourth Beach",
+      "metric": "zoneDistanceM",
+      "zoneId": "clifton",
+      "thresholds": { "bronze": 50, "silver": 25, "gold": 10 }
+    },
+    {
+      "id": "lions-express",
+      "exitId": "lions-head",
+      "level": "medium",
+      "name": "Clifton express",
+      "goal": "Exit to Clifton sand against the clock",
+      "metric": "flightTimeS",
+      "zoneId": "clifton",
+      "thresholds": { "bronze": 90, "silver": 72, "gold": 60 },
+      "goldSkilled": true
+    },
+    {
+      "id": "lions-close-calls",
+      "exitId": "lions-head",
+      "level": "hard",
+      "name": "Close calls",
+      "goal": "Near misses: pass within 6 m of rock at speed",
+      "metric": "nearMisses",
+      "thresholds": { "bronze": 1, "silver": 2, "gold": 4 },
+      "goldSkilled": true
+    }
+  ]
+}
