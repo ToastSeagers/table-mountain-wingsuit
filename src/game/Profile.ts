@@ -1,11 +1,13 @@
 import { Persistence } from '../core/Persistence';
 import type { ExitDefinition, RunResult } from '../types/game';
+import { betterMedal, MEDALS, type Medal } from './Challenges';
 import { packReplay, unpackReplay } from './Replay';
 
 export const MAX_SCORES_PER_EXIT = 10;
 const SCORES = { name: 'scores', version: 1 };
 const PROGRESS = { name: 'progress', version: 1 };
 const BEST = { name: 'best', version: 1 };
+const MEDAL_KEY = { name: 'medals', version: 1 };
 
 export interface ScoreEntry {
   initials: string;
@@ -41,6 +43,13 @@ function validateScores(raw: unknown): ScoreTable | null {
   return out;
 }
 
+function validateMedals(raw: unknown): Record<string, Medal> | null {
+  if (typeof raw !== 'object' || raw === null || Array.isArray(raw)) return null;
+  const out: Record<string, Medal> = {};
+  for (const [id, m] of Object.entries(raw)) if (MEDALS.includes(m as Medal)) out[id] = m as Medal;
+  return out;
+}
+
 /** Packed form of a stored RunResult (replay as flat arrays). */
 interface PackedRun extends Omit<RunResult, 'replay'> {
   replay: number[][];
@@ -61,12 +70,14 @@ function validateBest(raw: unknown): Record<string, RunResult> | null {
 /**
  * Everything that persists between sessions besides settings: top-10 scores per exit
  * (`tmw.scores.v1`), which exits have been completed (`tmw.progress.v1`), and the best run per
- * exit with its replay (`tmw.best.v1`, for the attract mode and a future ghost).
+ * exit with its replay (`tmw.best.v1`, for the attract mode and a future ghost), and the best medal
+ * per challenge (`tmw.medals.v1`).
  */
 export class Profile {
   private scores: ScoreTable;
   private completed: Set<string>;
   private best: Record<string, RunResult>;
+  private medals: Record<string, Medal>;
 
   constructor(private readonly persistence: Persistence) {
     this.scores = persistence.load(SCORES.name, SCORES.version, validateScores, () => ({}));
@@ -81,6 +92,20 @@ export class Profile {
     );
     this.completed = new Set(prog);
     this.best = persistence.load(BEST.name, BEST.version, validateBest, () => ({}));
+    this.medals = persistence.load(MEDAL_KEY.name, MEDAL_KEY.version, validateMedals, () => ({}));
+  }
+
+  /** Best medal earned in a challenge, or null. */
+  medal(challengeId: string): Medal | null {
+    return this.medals[challengeId] ?? null;
+  }
+
+  /** Keeps the medal if it beats the stored one. Returns true if it is a new best. */
+  offerMedal(challengeId: string, medal: Medal): boolean {
+    if (!betterMedal(medal, this.medal(challengeId))) return false;
+    this.medals = { ...this.medals, [challengeId]: medal };
+    this.persistence.save(MEDAL_KEY.name, MEDAL_KEY.version, this.medals);
+    return true;
   }
 
   entries(exitId: string): readonly ScoreEntry[] {

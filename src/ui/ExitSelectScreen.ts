@@ -1,4 +1,5 @@
 import type { NavEvent } from '../core/inputMapping';
+import type { Challenge } from '../game/Challenges';
 import type { ExitDef } from '../game/ExitRegistry';
 import type { Profile } from '../game/Profile';
 import type { LandingZone } from '../types/game';
@@ -13,6 +14,8 @@ export interface ExitSelectDeps {
   exits: () => readonly ExitDef[];
   zones: () => readonly LandingZone[];
   profile: Profile;
+  /** An exit's challenges, easy first (data/challenges.json). */
+  challenges: (exitId: string) => readonly Challenge[];
   bounds: () => TerrainBounds;
   overviewUrl: string;
   imageUrl: (exitId: string) => string;
@@ -234,6 +237,7 @@ export class ExitSelectScreen extends Screen {
       }
       const best = this.d.profile.bestScore(e.id);
       info.appendChild(el('div', 'best', best > 0 ? `BEST ${fmtScore(best)}` : 'NO SCORE YET'));
+      info.appendChild(this.challengeList(e));
     } else {
       info.appendChild(el('div', 'blurb coral', this.lockText(e)));
     }
@@ -252,6 +256,23 @@ export class ExitSelectScreen extends Screen {
       this.choose(i);
     });
     return card;
+  }
+
+  /** One row per challenge: the best medal so far (or an empty slot), the name, and on the selected card the goal. */
+  private challengeList(e: ExitDef): HTMLElement {
+    const list = el('div', 'challenges');
+    for (const c of this.d.challenges(e.id)) {
+      const medal = this.d.profile.medal(c.id);
+      const row = el('div', 'ch');
+      row.append(
+        el('i', `medal ${medal ?? 'none'}`, medal ? medal[0].toUpperCase() : '-'),
+        el('span', 'ch-name', c.name.toUpperCase()),
+        el('span', 'goal', c.goal.toUpperCase()),
+      );
+      row.title = `${c.goal}. ${medal ? `Best: ${medal}.` : 'No medal yet.'}`;
+      list.appendChild(row);
+    }
+    return list;
   }
 
   private buildPins(): void {

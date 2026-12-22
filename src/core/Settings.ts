@@ -15,6 +15,8 @@ export interface Settings {
   invertPitch: boolean;
   cameraShake: boolean;
   mouseSensitivity: number;
+  /** Hides the score, proximity bar, stamps and tally points; no high-score entry or medals (research note 2.3). */
+  zenMode: boolean;
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -27,6 +29,7 @@ export const DEFAULT_SETTINGS: Settings = {
   invertPitch: false,
   cameraShake: true,
   mouseSensitivity: 1,
+  zenMode: false,
 };
 
 const SETTINGS_NAME = 'settings';
@@ -57,6 +60,7 @@ export function sanitiseSettings(raw: unknown): Settings | null {
     invertPitch: bool(r.invertPitch, d.invertPitch),
     cameraShake: bool(r.cameraShake, d.cameraShake),
     mouseSensitivity: Math.max(0.25, unit(r.mouseSensitivity, d.mouseSensitivity, 3)),
+    zenMode: bool(r.zenMode, d.zenMode),
   };
 }
 

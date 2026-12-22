@@ -160,6 +160,14 @@ describe('Persistence and settings', () => {
     expect(seen).toBe(1);
     expect(new SettingsStore(new Persistence(store)).value.quality).toBe('high');
   });
+
+  it('keeps Zen mode off for old saves and persists it once chosen', () => {
+    expect(sanitiseSettings({ quality: 'low' })?.zenMode).toBe(false);
+    expect(sanitiseSettings({ zenMode: 'yes' })?.zenMode).toBe(false);
+    const store = new MemoryStore();
+    new SettingsStore(new Persistence(store)).set('zenMode', true);
+    expect(new SettingsStore(new Persistence(store)).value.zenMode).toBe(true);
+  });
 });
 
 describe('EventBus', () => {

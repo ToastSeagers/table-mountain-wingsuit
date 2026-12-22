@@ -52,6 +52,11 @@ export class Reader {
     return v as number;
   }
 
+  boolean(): boolean {
+    if (typeof this.value !== 'boolean') this.fail('true or false');
+    return this.value as boolean;
+  }
+
   oneOf<T extends string | number>(options: readonly T[]): T {
     if (!options.includes(this.value as T)) this.fail(`one of ${options.map((o) => JSON.stringify(o)).join(', ')}`);
     return this.value as T;
