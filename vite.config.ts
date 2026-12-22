@@ -23,5 +23,8 @@ export default defineConfig(({ command, isPreview }) => ({
     // The terrain geometry tests take 2 to 4 s each on the reference laptop and about 3x that on a
     // GitHub-hosted runner, where Vitest's 5 s default made one of them time out (CI run 42512063754).
     testTimeout: 30_000,
+    // samplerVsMesh.test.ts loads terrain in a beforeAll, which has its own 10 s default and overran it
+    // in 2 of 5 full parallel runs at Gate 10.
+    hookTimeout: 30_000,
   },
 }));
