@@ -113,6 +113,8 @@ export class ResultsScreen extends Screen {
   private zen = false;
   private shareText = '';
   private readonly copyNote = el('div', 'copy-note');
+  /** Medal lines appear when the tally has finished counting, as its payoff. */
+  private medalList: HTMLElement | null = null;
   private copiedLeftS = 0;
   private onBackdrop: (() => void) | null = null;
 
@@ -146,10 +148,11 @@ export class ResultsScreen extends Screen {
       for (const x of b.bonuses) bonusList.appendChild(el('div', '', `${x.label}  +${x.points}`));
       this.lines[5].row.after(bonusList);
       this.lines.push(this.addLine('TOTAL', b.total, 'total'));
+      this.medalList = null;
       if (view.medals.length > 0) {
-        const medals = el('div', 'medal-list');
-        for (const m of view.medals) medals.appendChild(el('div', `medal-line ${m.medal}`, medalText(m)));
-        this.body.appendChild(medals);
+        this.medalList = el('div', 'medal-list hidden');
+        for (const m of view.medals) this.medalList.appendChild(el('div', `medal-line ${m.medal}`, medalText(m)));
+        this.body.appendChild(this.medalList);
       }
     }
 
@@ -260,6 +263,10 @@ export class ResultsScreen extends Screen {
       l.row.classList.remove('hidden');
     }
     this.tallyDone = true;
+    if (this.medalList) {
+      this.medalList.classList.remove('hidden');
+      this.ctx.bus.emit('stamp', { id: 'medal', label: 'MEDAL', points: 0 });
+    }
     // FEEDBACK sits right after a run, when the opinion is fresh; it opens the form in a new tab and
     // leaves this screen as it is.
     // COPY RESULT sits beside FEEDBACK: both act on the run just flown and leave this screen as it is.
