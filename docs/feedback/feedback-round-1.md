@@ -138,6 +138,7 @@ A r/vibecoding commenter warned that a green check can pass without running anyt
 ## 4a. Triage log
 
 - 2026-11-21: 1 response (2026-11-09, desktop Safari on macOS). Items 20 to 24 added to `docs/status/playtest-notes.md`: how to score, no way back to exit select before initials, controls card too brief, first Safari data point, play-again 1 versus feel 4. The responses sheet is now shared with the owner's work account so the Orchestrator can read it through the Sheets connector.
+- 2026-12-22: 1 Games2Test session (Windows Chrome, v0.2.0-alpha.6) with written answers and a screen recording, watched by the Orchestrator in the browser pane (the host does not offer a download). Items 25 to 29 added: the landing ring reads as a checkpoint, no flare taught before the ground, scoring read as distance plus air time, a first-try gully wipeout, wants other modes (shipped in alpha.7).
 
 ## 5. Form details
 
