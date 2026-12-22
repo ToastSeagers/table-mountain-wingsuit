@@ -14,6 +14,10 @@ export interface HudInfo {
   /** 0..1 proximity multiplier building; 0 hides the bar. */
   proximity: number;
   prompt: string | null;
+  /** Blink the prompt (the flare cue). */
+  urgent?: boolean;
+  /** Under canopy: where the nearest landing ring is. */
+  zoneHint?: string | null;
   mouseHint: boolean;
 }
 
@@ -27,6 +31,7 @@ export class Hud extends Screen {
   private readonly proxFill = el('i');
   private readonly score = el('div', 'score');
   private readonly prompt = el('div', 'prompt');
+  private readonly zoneHint = el('div', 'zone-hint');
   private readonly mouseHint = el('div', 'mouse-hint', 'CLICK TO CAPTURE MOUSE');
   private readonly stamps = el('div', 'stamps');
   private readonly values = new Map<HTMLElement, string>();
@@ -39,7 +44,7 @@ export class Hud extends Screen {
   constructor(ctx: UiContext) {
     super(ctx, 'hud');
     this.proximity.appendChild(this.proxFill);
-    this.root.append(this.speed, this.agl, this.glide, this.time, this.proximity, this.score, this.prompt, this.mouseHint, this.stamps);
+    this.root.append(this.speed, this.agl, this.glide, this.time, this.proximity, this.score, this.prompt, this.zoneHint, this.mouseHint, this.stamps);
   }
 
   protected override onShow(): void {
@@ -82,7 +87,9 @@ export class Hud extends Screen {
     this.score.classList.toggle('on', !this.zen && this.scoreShownS > 0);
 
     if (this.prompt.textContent !== (info.prompt ?? '')) this.prompt.textContent = info.prompt ?? '';
-    this.prompt.classList.toggle('blink', info.prompt !== null && warn);
+    this.prompt.classList.toggle('blink', info.prompt !== null && (warn || info.urgent === true));
+    const hint = info.zoneHint ?? '';
+    if (this.zoneHint.textContent !== hint) this.zoneHint.textContent = hint;
     this.mouseHint.style.display = info.mouseHint ? '' : 'none';
 
     for (let i = this.live.length - 1; i >= 0; i--) {

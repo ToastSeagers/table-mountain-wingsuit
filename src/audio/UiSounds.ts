@@ -70,6 +70,7 @@ export class UiSounds {
       bus.on('tally-tick', () => this.tally()),
       bus.on('fanfare', () => this.fanfare()),
       bus.on('stamp', () => this.stamp()),
+      bus.on('flare-cue', () => this.flareCue()),
       bus.on('run-end', (e) => {
         if (e.reason !== 'landed' && e.reason !== 'water') this.wipeout();
       }),
@@ -133,6 +134,13 @@ export class UiSounds {
     const t = this.audio.now;
     this.audio.tone(this.dest, { at: t, freq: 880, durS: 0.05, gain: 0.15, type: 'square' });
     this.audio.tone(this.dest, { at: t + 0.05, freq: 1320, durS: 0.1, gain: 0.15, type: 'square' });
+  }
+
+  /** Two quick high beeps: the cue to hold the flare. Pitched above the wind so it cuts through. */
+  flareCue(): void {
+    const t = this.audio.now;
+    this.audio.tone(this.dest, { at: t, freq: 1568, durS: 0.07, gain: 0.25, type: 'square' });
+    this.audio.tone(this.dest, { at: t + 0.1, freq: 1568, durS: 0.12, gain: 0.25, type: 'square' });
   }
 
   /** The only long UI sound: a rising arpeggio into a held major chord, about 2.2 s. */

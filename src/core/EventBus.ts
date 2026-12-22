@@ -19,6 +19,8 @@ export interface GameEvents {
   phase: { from: string; to: string };
   /** Game state changed (title, exitSelect, ...). */
   state: { from: string; to: string };
+  /** Under canopy, crossing the flare height: hold to flare now. */
+  'flare-cue': undefined;
   /** The run ended; carries the end reason. */
   'run-end': { reason: string };
 }

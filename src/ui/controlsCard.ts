@@ -8,7 +8,7 @@ const KEYBOARD_ROWS: [string, string][] = [
   ['W / S', 'DIVE / PULL UP'],
   ['A / D', 'BANK LEFT / RIGHT'],
   ['Q / E', 'YAW'],
-  ['SPACE', 'DEPLOY, THEN FLARE'],
+  ['SPACE', 'DEPLOY, THEN HOLD TO FLARE'],
   ['SHIFT', 'BRAKE'],
   ['C  R  ESC', 'CAMERA  RESTART  PAUSE'],
   ['MOUSE', 'CLICK TO STEER'],
@@ -19,7 +19,7 @@ const TOUCH_ROWS: [string, string][] = [
   ['DRAG SIDEWAYS', 'BANK'],
   ['DRAG UP / DOWN', 'PULL UP / DIVE'],
   ['HOLD A SIDE', 'GENTLE BANK'],
-  ['PULL', 'DEPLOY, THEN FLARE'],
+  ['PULL', 'DEPLOY, THEN HOLD TO FLARE'],
   ['BRAKE', 'UNDER CANOPY'],
 ];
 

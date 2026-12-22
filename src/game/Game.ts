@@ -43,6 +43,7 @@ const CONTROLS_SEEN = { name: 'controls-seen', version: 1 };
 import { ExitRegistry, type ExitDef } from './ExitRegistry';
 import { GameStateMachine, type GameEvent, type GameState } from './GameStateMachine';
 import { LandingZoneRegistry } from './LandingZoneRegistry';
+import { canopyPrompt, FLARE_NOW_AGL_M, zoneHint } from './landingCues';
 import { Profile } from './Profile';
 import { QUALITY } from './qualityPresets';
 import { ReplayPlayer } from './Replay';
@@ -94,6 +95,8 @@ export class Game {
   readonly profile = new Profile(this.persistence);
   readonly exits = ExitRegistry.fromData();
   readonly zones = LandingZoneRegistry.fromData();
+  /** Canopy AGL last frame, Infinity off canopy: the flare cue beeps once on crossing FLARE_NOW_AGL_M. */
+  private lastCanopyAglM = Infinity;
   readonly triggers = TriggerRegistry.fromData();
   readonly challenges = ChallengeRegistry.fromData({
     exitIds: new Set(this.exits.exits.map((e) => e.id)),
@@ -1024,18 +1027,25 @@ export class Game {
         : this.input.gamepadConnected
           ? 'A: DEPLOY'
           : 'SPACE: DEPLOY';
-    else if (st.phase === 'canopy' && st.aglM < 40)
-      prompt = this.input.touchUi
-        ? 'HOLD BRAKE, FLARE LOW'
-        : this.input.gamepadConnected
-          ? 'HOLD A TO FLARE'
-          : 'TAP SPACE TO FLARE';
+    else if (st.phase === 'canopy')
+      prompt = canopyPrompt(
+        st.aglM,
+        this.input.touchUi ? 'touch' : this.input.gamepadConnected ? 'gamepad' : 'keyboard',
+      );
+    const flareNow = !run.ended && st.phase === 'canopy' && st.aglM < FLARE_NOW_AGL_M;
+    if (flareNow && !paused && this.lastCanopyAglM >= FLARE_NOW_AGL_M) this.bus.emit('flare-cue');
+    this.lastCanopyAglM = st.phase === 'canopy' ? st.aglM : Infinity;
+    const underCanopy = !run.ended && (st.phase === 'canopy' || st.phase === 'deploying');
     this.screens.hud.render(
       st,
       {
         score: run.tracker.runningScore(st.position),
         proximity: this.prox,
         prompt,
+        urgent: flareNow,
+        zoneHint: underCanopy
+          ? zoneHint(this.zones.zones, st.position.x, st.position.z, st.velocity.x, st.velocity.z)
+          : null,
         mouseHint:
           !this.input.touchUi && !this.input.pointerLocked && !this.autopilot && st.elapsedS < 30,
       },

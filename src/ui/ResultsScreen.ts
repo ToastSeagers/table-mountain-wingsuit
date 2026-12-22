@@ -68,6 +68,19 @@ function metricText(metric: ChallengeMetric, v: number): string {
   }
 }
 
+/** The one-line note under the tally: why the run ended the way it did. */
+export function resultNote(o: RunOutcome, zen: boolean): string {
+  if (o.breakdown.surface === 'water') return zen ? 'WET SUIT! THE SEA GOT YOU.' : 'WET SUIT! NO POINTS FOR SWIMMING.';
+  if (o.reason === 'out-of-bounds') return 'YOU LEFT THE MAP. THE SEA GOT YOU.';
+  // A canopy touchdown too fast to count as a landing ends as a crash; say why (playtest note 26).
+  if (o.reason === 'crashed' && o.deployed && !o.lowPull && o.touchdown) return 'TOO FAST UNDER CANOPY. HOLD FLARE ON THE BEEP.';
+  if (o.reason === 'crashed') return zen ? 'HARD CUT TO BLACK.' : 'HARD CUT TO BLACK. DISTANCE COUNTED HALF.';
+  if (o.lowPull) return 'LOW PULL. THAT WAS CLOSE.';
+  if (o.landingClass === 'hard') return 'HARD LANDING. HOLD FLARE ON THE BEEP.';
+  if (o.breakdown.surface === 'land') return 'NOT IN A LANDING ZONE. LOOK FOR THE GREEN RINGS.';
+  return '';
+}
+
 /** One line per medal, e.g. `GOLD  GLEN PINPOINT  4 M  NEW`. */
 export function medalText(a: MedalAward): string {
   return `${a.medal.toUpperCase()}  ${a.name.toUpperCase()}  ${metricText(a.metric, a.value)}${a.isNew ? '  NEW' : ''}`;
@@ -156,7 +169,7 @@ export class ResultsScreen extends Screen {
       }
     }
 
-    const note = this.noteFor(outcome);
+    const note = resultNote(outcome, this.zen);
     if (note) this.panel.appendChild(el('div', 'note', note));
     this.copyNote.textContent = '';
     this.copiedLeftS = 0;
@@ -329,15 +342,5 @@ export class ResultsScreen extends Screen {
     } catch {
       fallback();
     }
-  }
-
-  private noteFor(o: RunOutcome): string {
-    if (o.breakdown.surface === 'water') return this.zen ? 'WET SUIT! THE SEA GOT YOU.' : 'WET SUIT! NO POINTS FOR SWIMMING.';
-    if (o.reason === 'out-of-bounds') return 'YOU LEFT THE MAP. THE SEA GOT YOU.';
-    if (o.reason === 'crashed') return this.zen ? 'HARD CUT TO BLACK.' : 'HARD CUT TO BLACK. DISTANCE COUNTED HALF.';
-    if (o.lowPull) return 'LOW PULL. THAT WAS CLOSE.';
-    if (o.landingClass === 'hard') return 'HARD LANDING. FLARE EARLIER NEXT TIME.';
-    if (o.breakdown.surface === 'land') return 'NOT IN A LANDING ZONE. LOOK FOR THE GREEN RINGS.';
-    return '';
   }
 }

@@ -3,7 +3,8 @@ import type { WingsuitFlightState } from '../flight/state';
 import { EventBus } from '../core/EventBus';
 import type { ScoreBreakdown } from '../game/Scoring';
 import { Hud } from './Hud';
-import { medalText, tallyRows } from './ResultsScreen';
+import type { RunOutcome } from '../game/RunController';
+import { medalText, resultNote, tallyRows } from './ResultsScreen';
 
 /** Just enough DOM for the HUD: Vitest runs in node and the project has no DOM library. */
 class FakeEl {
@@ -125,5 +126,29 @@ describe('Zen mode on the results tally', () => {
     expect(medalText({ medal: 'gold', name: 'Glen pinpoint', metric: 'zoneDistanceM', value: 4.4, isNew: true })).toBe('GOLD  GLEN PINPOINT  4 M  NEW');
     expect(medalText({ medal: 'bronze', name: 'Clifton express', metric: 'flightTimeS', value: 75.04, isNew: false })).toBe('BRONZE  CLIFTON EXPRESS  75.0 S');
     expect(medalText({ medal: 'silver', name: 'Apostles traverse', metric: 'total', value: 8856, isNew: true })).toBe('SILVER  APOSTLES TRAVERSE  8,856  NEW');
+  });
+});
+
+describe('landing cues on the HUD and results (playtest notes 25 and 26)', () => {
+  it('blinks the flare prompt and shows the ring hint under canopy', () => {
+    const hud = new Hud({ bus: new EventBus() });
+    hud.show();
+    const parts = hud as unknown as { prompt: FakeEl; zoneHint: FakeEl };
+    const canopy = { ...st, phase: 'canopy', aglM: 3 } as WingsuitFlightState;
+    hud.render(canopy, { score: 0, proximity: 0, prompt: 'HOLD SPACE NOW!', urgent: true, zoneHint: 'LAND IN THE RING: 120 M AHEAD', mouseHint: false }, 1 / 60);
+    expect(parts.prompt.classList.contains('blink')).toBe(true);
+    expect(parts.zoneHint.textContent).toBe('LAND IN THE RING: 120 M AHEAD');
+    hud.render(canopy, { score: 0, proximity: 0, prompt: 'FLARE SOON: HOLD SPACE ON THE BEEP', mouseHint: false }, 1 / 60);
+    expect(parts.prompt.classList.contains('blink')).toBe(false);
+    expect(parts.zoneHint.textContent).toBe('');
+  });
+
+  it('says why a canopy touchdown crashed', () => {
+    const o = (over: Partial<RunOutcome>): RunOutcome =>
+      ({ reason: 'crashed', breakdown: b, landingClass: 'crash', lowPull: false, deployed: true, touchdown: { verticalMps: 2, forwardMps: 11 }, inWater: false, ...over }) as RunOutcome;
+    expect(resultNote(o({}), false)).toBe('TOO FAST UNDER CANOPY. HOLD FLARE ON THE BEEP.');
+    expect(resultNote(o({ deployed: false }), false)).toBe('HARD CUT TO BLACK. DISTANCE COUNTED HALF.');
+    expect(resultNote(o({ lowPull: true }), true)).toBe('HARD CUT TO BLACK.');
+    expect(resultNote(o({ reason: 'landed', landingClass: 'hard' }), false)).toBe('HARD LANDING. HOLD FLARE ON THE BEEP.');
   });
 });

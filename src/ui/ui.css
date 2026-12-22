@@ -733,6 +733,17 @@ p {
   text-shadow: 3px 3px 0 var(--c-ink);
 }
 
+.hud .zone-hint {
+  position: absolute;
+  top: 5.5rem;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 0.75rem;
+  white-space: nowrap;
+  color: var(--c-fynbos);
+  text-shadow: 2px 2px 0 var(--c-ink);
+}
+
 .hud .mouse-hint {
   position: absolute;
   top: 1.5rem;

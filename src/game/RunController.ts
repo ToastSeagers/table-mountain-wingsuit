@@ -26,6 +26,8 @@ export interface RunOutcome {
   breakdown: ScoreBreakdown;
   landingClass: LandingClass | null;
   lowPull: boolean;
+  /** The canopy was out (or opening) when the run ended. */
+  deployed: boolean;
   /** Touchdown vertical and forward speed, m/s, if the model reported a landing. */
   touchdown: { verticalMps: number; forwardMps: number } | null;
   /** Splashed down: a crash into the sea gets the same soft card as a water landing. */
@@ -230,6 +232,7 @@ export class RunController {
       breakdown,
       landingClass: landing ? landingClass : null,
       lowPull: st.lowPull,
+      deployed: st.deployAglM !== null,
       touchdown: landing ? { verticalMps: landing.verticalMps, forwardMps: landing.forwardMps } : null,
       inWater: water,
     };
