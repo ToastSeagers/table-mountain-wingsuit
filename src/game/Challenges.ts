@@ -175,6 +175,8 @@ export function evaluateChallenge(ch: Challenge, f: RunFacts, zones: LandingZone
   return { challenge: ch, value, medal };
 }
 
+export type EarnedMedal = ChallengeResult & { medal: Medal; value: number };
+
 /** True when `a` is a better medal than `b` (any medal beats none). */
 export function betterMedal(a: Medal | null, b: Medal | null): boolean {
   return (a ? MEDALS.indexOf(a) : -1) > (b ? MEDALS.indexOf(b) : -1);
@@ -195,9 +197,9 @@ export class ChallengeRegistry {
   }
 
   /** Every challenge of the exit that this run earned a medal in, easy first. */
-  evaluate(exitId: string, facts: RunFacts, zones: LandingZoneRegistry): ChallengeResult[] {
+  evaluate(exitId: string, facts: RunFacts, zones: LandingZoneRegistry): EarnedMedal[] {
     return this.forExit(exitId)
       .map((c) => evaluateChallenge(c, facts, zones))
-      .filter((r) => r.medal !== null);
+      .filter((r): r is EarnedMedal => r.medal !== null);
   }
 }

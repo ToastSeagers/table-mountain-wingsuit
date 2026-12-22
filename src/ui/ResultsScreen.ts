@@ -1,8 +1,80 @@
 import type { NavEvent } from '../core/inputMapping';
+import type { ChallengeMetric, Medal } from '../game/Challenges';
 import type { RunOutcome } from '../game/RunController';
+import type { ScoreBreakdown } from '../game/Scoring';
 import { el, fmtScore, Menu, Screen, type UiContext } from './dom';
 
 export type ResultsChoice = 'continue' | 'again' | 'change' | 'title' | 'feedback';
+
+/** A medal this run earned, for one line under the tally. */
+export interface MedalAward {
+  medal: Medal;
+  name: string;
+  metric: ChallengeMetric;
+  value: number;
+  /** Better than the stored best for this challenge. */
+  isNew: boolean;
+}
+
+/** Everything about the run the panel shows besides the outcome itself. */
+export interface ResultsView {
+  /** Exit name, with the line for exits that have several. */
+  exitName: string;
+  zoneName: string | null;
+  qualifies: boolean;
+  /** Settings' Zen mode: exit, landing zone and air time only, no points, no medals. */
+  zen: boolean;
+  medals: MedalAward[];
+  /** The line COPY RESULT puts on the clipboard. */
+  shareText: string;
+}
+
+export interface TallyRow {
+  label: string;
+  points: number;
+  /** Shown instead of a counted number (Zen rows). */
+  text?: string;
+}
+
+/** The tally's lines before TOTAL. Zen keeps only where the run ended and how long it flew. */
+export function tallyRows(b: ScoreBreakdown, zen: boolean, zoneName: string | null): TallyRow[] {
+  if (zen) {
+    return [
+      { label: 'LANDING ZONE', points: 0, text: (zoneName ?? 'NONE').toUpperCase() },
+      { label: 'AIR TIME', points: 0, text: `${b.airTimeS.toFixed(1)} S` },
+    ];
+  }
+  return [
+    { label: `DISTANCE ${fmtScore(b.distanceM)} M`, points: b.distanceScore },
+    { label: `AIR TIME ${b.airTimeS.toFixed(1)} S`, points: b.airTimeScore },
+    { label: 'PROXIMITY', points: b.proximityScore },
+    { label: `NEAR MISSES ${b.nearMissCount}`, points: b.nearMissScore },
+    { label: 'LANDING', points: b.landingScore },
+    { label: 'BONUSES', points: b.bonusScore },
+  ];
+}
+
+function metricText(metric: ChallengeMetric, v: number): string {
+  switch (metric) {
+    case 'zoneDistanceM':
+      return `${Math.round(v)} M`;
+    case 'flightTimeS':
+    case 'airTimeS':
+      return `${v.toFixed(1)} S`;
+    case 'nearMisses':
+      return String(v);
+    default:
+      return fmtScore(v);
+  }
+}
+
+/** One line per medal, e.g. `GOLD  GLEN PINPOINT  4 M  NEW`. */
+export function medalText(a: MedalAward): string {
+  return `${a.medal.toUpperCase()}  ${a.name.toUpperCase()}  ${metricText(a.metric, a.value)}${a.isNew ? '  NEW' : ''}`;
+}
+
+/** Seconds the COPIED confirmation stays up. */
+const COPIED_SHOW_S = 2;
 
 /** Seconds the black WIPEOUT card holds before the tally. */
 export const WIPEOUT_HOLD_S = 1.8;
@@ -17,6 +89,7 @@ interface TallyLine {
   shown: number;
   row: HTMLElement;
   value: HTMLElement;
+  text?: string;
 }
 
 /**
@@ -37,6 +110,10 @@ export class ResultsScreen extends Screen {
   private wipeLeftS = 0;
   private tallyDone = true;
   private qualifies = false;
+  private zen = false;
+  private shareText = '';
+  private readonly copyNote = el('div', 'copy-note');
+  private copiedLeftS = 0;
   private onBackdrop: (() => void) | null = null;
 
   constructor(
@@ -45,38 +122,42 @@ export class ResultsScreen extends Screen {
     private readonly showFeedback = false,
   ) {
     super(ctx, 'results');
-    this.menu = new Menu([], (id) => this.onChoose(id as ResultsChoice), ctx.bus);
+    this.menu = new Menu([], (id) => (id === 'copy' ? this.copy() : this.onChoose(id as ResultsChoice)), ctx.bus);
     this.wipeout.appendChild(this.wipeTitle);
     this.root.append(this.panel, this.wipeout);
   }
 
   /** `onBackdrop` fires when the replay should start behind the panel. */
-  present(outcome: RunOutcome, exitName: string, qualifies: boolean, onBackdrop: () => void): void {
-    this.qualifies = qualifies;
+  present(outcome: RunOutcome, view: ResultsView, onBackdrop: () => void): void {
+    this.qualifies = view.qualifies && !view.zen;
+    this.zen = view.zen;
+    this.shareText = view.shareText;
     this.onBackdrop = onBackdrop;
     const b = outcome.breakdown;
     this.panel.textContent = '';
-    this.panel.appendChild(el('h2', '', exitName.toUpperCase()));
+    this.panel.appendChild(el('h2', '', view.exitName.toUpperCase()));
     this.body.textContent = '';
     this.panel.append(this.body);
 
-    const rows: [string, number, string][] = [
-      [`DISTANCE ${fmtScore(b.distanceM)} M`, b.distanceScore, ''],
-      [`AIR TIME ${b.airTimeS.toFixed(1)} S`, b.airTimeScore, ''],
-      ['PROXIMITY', b.proximityScore, ''],
-      [`NEAR MISSES ${b.nearMissCount}`, b.nearMissScore, ''],
-      ['LANDING', b.landingScore, ''],
-      ['BONUSES', b.bonusScore, ''],
-    ];
-    this.lines = rows.map(([label, target]) => this.addLine(label, target));
-    const bonusList = el('div', 'bonus-list');
-    if (b.bonuses.length === 0) bonusList.textContent = 'NO STYLE BONUSES';
-    for (const x of b.bonuses) bonusList.appendChild(el('div', '', `${x.label}  +${x.points}`));
-    this.lines[5].row.after(bonusList);
-    this.lines.push(this.addLine('TOTAL', b.total, 'total'));
+    this.lines = tallyRows(b, view.zen, view.zoneName).map((r) => this.addLine(r.label, r.points, '', r.text));
+    if (!view.zen) {
+      const bonusList = el('div', 'bonus-list');
+      if (b.bonuses.length === 0) bonusList.textContent = 'NO STYLE BONUSES';
+      for (const x of b.bonuses) bonusList.appendChild(el('div', '', `${x.label}  +${x.points}`));
+      this.lines[5].row.after(bonusList);
+      this.lines.push(this.addLine('TOTAL', b.total, 'total'));
+      if (view.medals.length > 0) {
+        const medals = el('div', 'medal-list');
+        for (const m of view.medals) medals.appendChild(el('div', `medal-line ${m.medal}`, medalText(m)));
+        this.body.appendChild(medals);
+      }
+    }
 
     const note = this.noteFor(outcome);
     if (note) this.panel.appendChild(el('div', 'note', note));
+    this.copyNote.textContent = '';
+    this.copiedLeftS = 0;
+    this.panel.appendChild(this.copyNote);
     this.panel.appendChild(this.menu.root);
     this.menu.root.style.visibility = 'hidden';
 
@@ -93,7 +174,7 @@ export class ResultsScreen extends Screen {
       this.wipeTitle.textContent = '';
       this.wipeTitle.append(
         outcome.reason === 'out-of-bounds' ? 'OUT OF BOUNDS' : 'WIPEOUT',
-        el('small', '', 'RUN SCORED ANYWAY'),
+        ...(view.zen ? [] : [el('small', '', 'RUN SCORED ANYWAY')]),
       );
       this.wipeLeftS = WIPEOUT_HOLD_S;
     } else {
@@ -103,6 +184,10 @@ export class ResultsScreen extends Screen {
   }
 
   override update(dtS: number): void {
+    if (this.copiedLeftS > 0) {
+      this.copiedLeftS -= dtS;
+      if (this.copiedLeftS <= 0) this.copyNote.textContent = '';
+    }
     if (this.wipeLeftS > 0) {
       this.wipeLeftS -= dtS;
       if (this.wipeLeftS <= 0) {
@@ -149,17 +234,17 @@ export class ResultsScreen extends Screen {
     return this.menu.handleNav(e);
   }
 
-  private addLine(label: string, target: number, cls = ''): TallyLine {
+  private addLine(label: string, target: number, cls = '', text?: string): TallyLine {
     const row = el('div', `line hidden ${cls}`);
-    const value = el('span', 'v', '0');
+    const value = el('span', 'v', text ?? '0');
     row.append(el('span', '', label), value);
     this.body.appendChild(row);
-    return { label, target, shown: 0, row, value };
+    return { label, target, shown: 0, row, value, text };
   }
 
   private finishLine(line: TallyLine): void {
     line.shown = line.target;
-    line.value.textContent = fmtScore(line.target);
+    line.value.textContent = line.text ?? fmtScore(line.target);
     line.row.classList.remove('hidden');
     this.lineIndex++;
     this.pauseS = LINE_PAUSE_S;
@@ -171,13 +256,17 @@ export class ResultsScreen extends Screen {
   private finishAll(): void {
     for (const l of this.lines) {
       l.shown = l.target;
-      l.value.textContent = fmtScore(l.target);
+      l.value.textContent = l.text ?? fmtScore(l.target);
       l.row.classList.remove('hidden');
     }
     this.tallyDone = true;
     // FEEDBACK sits right after a run, when the opinion is fresh; it opens the form in a new tab and
     // leaves this screen as it is.
-    const feedback = this.showFeedback ? [{ id: 'feedback', label: 'FEEDBACK' }] : [];
+    // COPY RESULT sits beside FEEDBACK: both act on the run just flown and leave this screen as it is.
+    const feedback = [
+      ...(this.showFeedback ? [{ id: 'feedback', label: 'FEEDBACK' }] : []),
+      { id: 'copy', label: 'COPY RESULT' },
+    ];
     // A qualifying run still offers the other exits (playtest note 21): the Game saves the score
     // under the last initials when the player leaves without entering new ones.
     this.menu.setItems(
@@ -205,10 +294,40 @@ export class ResultsScreen extends Screen {
     if (first) first.row.classList.remove('hidden');
   }
 
+  /**
+   * Puts the share line on the clipboard. Some in-app browsers and insecure pages have no clipboard
+   * or refuse it; then the line is shown in the panel, selectable, to copy by hand.
+   */
+  private copy(): void {
+    const text = this.shareText;
+    const done = (): void => {
+      this.copyNote.textContent = '';
+      this.copyNote.appendChild(el('div', 'copied', 'COPIED'));
+      this.copiedLeftS = COPIED_SHOW_S;
+    };
+    const fallback = (): void => {
+      this.copiedLeftS = 0;
+      this.copyNote.textContent = '';
+      const line = el('div', 'share-text', text);
+      this.copyNote.append(el('div', 'share-hint', 'COPY THIS LINE:'), line);
+      const range = document.createRange();
+      range.selectNodeContents(line);
+      const sel = window.getSelection();
+      sel?.removeAllRanges();
+      sel?.addRange(range);
+    };
+    try {
+      if (!navigator.clipboard) fallback();
+      else navigator.clipboard.writeText(text).then(done, fallback);
+    } catch {
+      fallback();
+    }
+  }
+
   private noteFor(o: RunOutcome): string {
-    if (o.breakdown.surface === 'water') return 'WET SUIT! NO POINTS FOR SWIMMING.';
+    if (o.breakdown.surface === 'water') return this.zen ? 'WET SUIT! THE SEA GOT YOU.' : 'WET SUIT! NO POINTS FOR SWIMMING.';
     if (o.reason === 'out-of-bounds') return 'YOU LEFT THE MAP. THE SEA GOT YOU.';
-    if (o.reason === 'crashed') return 'HARD CUT TO BLACK. DISTANCE COUNTED HALF.';
+    if (o.reason === 'crashed') return this.zen ? 'HARD CUT TO BLACK.' : 'HARD CUT TO BLACK. DISTANCE COUNTED HALF.';
     if (o.lowPull) return 'LOW PULL. THAT WAS CLOSE.';
     if (o.landingClass === 'hard') return 'HARD LANDING. FLARE EARLIER NEXT TIME.';
     if (o.breakdown.surface === 'land') return 'NOT IN A LANDING ZONE. LOOK FOR THE GREEN RINGS.';

@@ -21,8 +21,9 @@ import { HighScoresScreen } from '../ui/HighScoresScreen';
 import { Hud } from '../ui/Hud';
 import { IntroScreen } from '../ui/IntroScreen';
 import { PauseScreen } from '../ui/PauseScreen';
-import { ResultsScreen } from '../ui/ResultsScreen';
+import { ResultsScreen, type MedalAward } from '../ui/ResultsScreen';
 import { FEEDBACK_FORM, feedbackUrl, type FeedbackContext } from '../ui/feedback';
+import { GAME_URL, shareLine } from '../ui/share';
 import { SettingsScreen } from '../ui/SettingsScreen';
 import { TitleScreen } from '../ui/TitleScreen';
 import { TouchControls } from '../ui/TouchControls';
@@ -32,6 +33,7 @@ import { gpuName, PerfOverlay } from '../world/PerfOverlay';
 import { measurementViewpoints } from '../world/viewpoints';
 import { World } from '../world/World';
 import { Autopilot } from './Autopilot';
+import { ChallengeRegistry, runFacts } from './Challenges';
 import { CameraRig, type CameraMode, type CameraPose, type CameraSubject } from './CameraRig';
 import { CountdownGate } from './CountdownGate';
 import { isQuickRestart, QUICK_COUNTDOWN_S, type FlownLine } from './restartPolicy';
@@ -45,6 +47,7 @@ import { Profile } from './Profile';
 import { QUALITY } from './qualityPresets';
 import { ReplayPlayer } from './Replay';
 import { RunController, type RunOutcome, type RunPose } from './RunController';
+import { SCORING } from './scoring-tuning';
 import { TriggerRegistry } from './TriggerRegistry';
 import type { FlightInput } from '../types/flight';
 
@@ -92,6 +95,11 @@ export class Game {
   readonly exits = ExitRegistry.fromData();
   readonly zones = LandingZoneRegistry.fromData();
   readonly triggers = TriggerRegistry.fromData();
+  readonly challenges = ChallengeRegistry.fromData({
+    exitIds: new Set(this.exits.exits.map((e) => e.id)),
+    zoneIds: this.zones.ids(),
+    bonusIds: new Set(Object.keys(SCORING.bonuses)),
+  });
   readonly machine = new GameStateMachine('title');
   readonly input: InputManager;
   readonly rig: CameraRig;
@@ -232,6 +240,7 @@ export class Game {
         exits: () => this.exits.exits,
         zones: () => this.zones.zones,
         profile: this.profile,
+        challenges: (id) => this.challenges.forExit(id),
         bounds: () => sampler.bounds,
         overviewUrl: `${import.meta.env.BASE_URL}terrain/overview.webp`,
         imageUrl: (id) => `${import.meta.env.BASE_URL}img/exit-${id}.png`,
@@ -970,8 +979,7 @@ export class Game {
         }
       });
       for (const s of run.drainStamps()) {
-        this.screens.hud.addStamp(s.label, s.points);
-        this.bus.emit('stamp', s);
+        if (this.screens.hud.addStamp(s.label, s.points)) this.bus.emit('stamp', s);
       }
       if (run.ended) this.onRunEnded(run.outcome as RunOutcome);
       run.interpolate(alpha, this.pose);
@@ -1050,11 +1058,23 @@ export class Game {
     if (!sel) return;
     if (out.reason === 'landed' || out.reason === 'water') this.profile.markCompleted(sel.exit.id);
     this.profile.offerBestRun(out.result);
-    // The results screen is built when the state flips; remember the facts it needs.
-    this.pendingQualifies = this.profile.qualifies(sel.exit.id, out.result.total);
+    // The results screen is built when the state flips; remember the facts it needs. Zen runs are
+    // out of competition: no high-score entry and no medals.
+    const zen = this.settings.value.zenMode;
+    this.pendingQualifies = !zen && this.profile.qualifies(sel.exit.id, out.result.total);
+    this.pendingMedals = zen
+      ? []
+      : this.challenges.evaluate(sel.exit.id, runFacts(out), this.zones).map((r) => ({
+          medal: r.medal,
+          name: r.challenge.name,
+          metric: r.challenge.metric,
+          value: r.value,
+          isNew: this.profile.offerMedal(r.challenge.id, r.medal),
+        }));
   }
 
   private pendingQualifies = false;
+  private pendingMedals: MedalAward[] = [];
   /** Countdown waits at the controls card until a press, on the first flight this browser has seen. */
   private holdForControls = false;
 
@@ -1069,8 +1089,26 @@ export class Game {
     const out = this.run?.outcome;
     const sel = this.selected;
     if (!out || !sel) return;
-    this.screens.results.present(out, sel.exit.name, this.pendingQualifies, () =>
-      this.startReplay(out.result.replay, false),
+    const zen = this.settings.value.zenMode;
+    const line = sel.exit.altHeadings.find((a) => a.headingDeg === sel.headingDeg)?.label;
+    const exitName = line && sel.exit.altHeadings.length > 1 ? `${sel.exit.name} (${line})` : sel.exit.name;
+    const zoneName = out.result.landingZoneId ? (this.zones.get(out.result.landingZoneId)?.name ?? null) : null;
+    const shareText = shareLine({
+      version: __APP_VERSION__,
+      exitName,
+      total: out.result.total,
+      reason: out.reason,
+      landingClass: out.landingClass,
+      zoneName,
+      nearMisses: out.breakdown.nearMissCount,
+      medals: this.pendingMedals,
+      zen,
+      url: GAME_URL,
+    });
+    this.screens.results.present(
+      out,
+      { exitName, zoneName, qualifies: this.pendingQualifies, zen, medals: this.pendingMedals, shareText },
+      () => this.startReplay(out.result.replay, false),
     );
     this.ui.classList.toggle(
       'black-bg',
@@ -1240,6 +1278,7 @@ export class Game {
     this.rig.shakeEnabled = s.cameraShake;
     this.input.invertPitch = s.invertPitch;
     this.input.mouseSensitivity = s.mouseSensitivity;
+    this.screens.hud.zen = s.zenMode;
     this.applyUiClasses();
   }
 

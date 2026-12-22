@@ -407,6 +407,64 @@ p {
   color: var(--c-fynbos);
 }
 
+/* Challenges with medals (Stage 10): a chip per challenge, goals only on the selected card. */
+.card .challenges {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  font-size: 0.6rem;
+}
+
+.card .ch {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.2rem 0.5rem;
+}
+
+.card .ch .goal {
+  display: none;
+  flex-basis: 100%;
+  padding-left: 1.6rem;
+  color: var(--c-sea);
+  line-height: 1.5;
+}
+
+.card.sel .ch .goal {
+  display: block;
+}
+
+.medal {
+  display: inline-block;
+  width: 1.1rem;
+  height: 1.1rem;
+  line-height: 1.1rem;
+  text-align: center;
+  font-style: normal;
+  font-size: 0.6rem;
+  color: var(--c-ink);
+  border: 2px solid var(--c-ink);
+  box-shadow: 0 0 0 1px var(--c-paper);
+}
+
+.medal.gold {
+  background: var(--c-sun);
+}
+
+.medal.silver {
+  background: #cfd6dc;
+}
+
+.medal.bronze {
+  background: #c9864e;
+}
+
+.medal.none {
+  background: transparent;
+  color: #6b5f88;
+  box-shadow: 0 0 0 1px #4d4268;
+}
+
 .stars {
   letter-spacing: 0.2rem;
   color: var(--c-sun);
@@ -865,6 +923,55 @@ p {
   color: var(--c-coral);
   padding: 0.2rem 0 0.4rem 1rem;
   line-height: 1.9;
+}
+
+.tally .medal-list {
+  margin-top: 0.6rem;
+  font-size: 0.7rem;
+  line-height: 1.9;
+}
+
+.tally .medal-line.gold {
+  color: var(--c-sun);
+}
+
+.tally .medal-line.silver {
+  color: #cfd6dc;
+}
+
+.tally .medal-line.bronze {
+  color: #e0a06a;
+}
+
+/* COPY RESULT: a brief confirmation, or the line itself to select by hand when the clipboard says no. */
+.tally .copy-note:empty {
+  display: none;
+}
+
+.tally .copy-note {
+  margin-top: 0.6rem;
+  font-size: 0.65rem;
+}
+
+.tally .copy-note .copied {
+  color: var(--c-fynbos);
+}
+
+.tally .copy-note .share-hint {
+  color: var(--c-paper);
+  margin-bottom: 0.3rem;
+}
+
+.tally .copy-note .share-text {
+  color: var(--c-sea);
+  line-height: 1.6;
+  word-break: break-word;
+  padding: 0.4rem;
+  border: 2px dashed var(--c-sea);
+  user-select: all;
+  -webkit-user-select: all;
+  pointer-events: auto;
+  cursor: text;
 }
 
 .tally .note {

@@ -33,6 +33,8 @@ export class Hud extends Screen {
   private lastScore = -1;
   private scoreShownS = 0;
   private readonly live: { el: HTMLElement; ttl: number }[] = [];
+  /** Zen mode (settings): no score, no proximity bar, no stamps. Flight readouts and prompts stay. */
+  zen = false;
 
   constructor(ctx: UiContext) {
     super(ctx, 'hud');
@@ -48,11 +50,14 @@ export class Hud extends Screen {
     this.live.length = 0;
   }
 
-  addStamp(label: string, points: number): void {
+  /** Shows a points stamp; returns false (and shows nothing) in Zen mode, so the caller skips its sound. */
+  addStamp(label: string, points: number): boolean {
+    if (this.zen) return false;
     const s = el('div', 'stamp', label);
     s.appendChild(el('b', '', `+${points}`));
     this.stamps.appendChild(s);
     this.live.push({ el: s, ttl: STAMP_SHOW_S });
+    return true;
   }
 
   /** Per frame from the Game. */
@@ -65,7 +70,7 @@ export class Hud extends Screen {
     this.set(this.glide, 'GLIDE', g);
     this.set(this.time, 'TIME', fmtTime(st.elapsedS));
 
-    this.proximity.classList.toggle('on', info.proximity > 0.02);
+    this.proximity.classList.toggle('on', !this.zen && info.proximity > 0.02);
     this.proxFill.style.width = `${Math.round(Math.min(1, info.proximity) * 100)}%`;
 
     if (info.score !== this.lastScore) {
@@ -74,7 +79,7 @@ export class Hud extends Screen {
       this.score.textContent = fmtScore(info.score);
     }
     this.scoreShownS = Math.max(0, this.scoreShownS - dtS);
-    this.score.classList.toggle('on', this.scoreShownS > 0);
+    this.score.classList.toggle('on', !this.zen && this.scoreShownS > 0);
 
     if (this.prompt.textContent !== (info.prompt ?? '')) this.prompt.textContent = info.prompt ?? '';
     this.prompt.classList.toggle('blink', info.prompt !== null && warn);

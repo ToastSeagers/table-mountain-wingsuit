@@ -6,7 +6,7 @@ import { el, Screen, type UiContext } from './dom';
 export type SettingsRow =
   | { kind: 'slider'; key: 'masterVolume' | 'worldVolume' | 'uiVolume'; label: string }
   | { kind: 'quality'; label: string }
-  | { kind: 'toggle'; key: 'vhsOverlay' | 'invertPitch' | 'cameraShake'; label: string }
+  | { kind: 'toggle'; key: 'vhsOverlay' | 'invertPitch' | 'cameraShake' | 'zenMode'; label: string }
   | { kind: 'steps'; key: 'mouseSensitivity'; label: string; values: readonly number[] }
   | { kind: 'info'; label: string; text: () => string }
   | { kind: 'back'; label: string };
@@ -34,6 +34,7 @@ export class SettingsScreen extends Screen {
     { kind: 'toggle', key: 'vhsOverlay', label: 'VHS OVERLAY' },
     { kind: 'toggle', key: 'invertPitch', label: 'INVERT PITCH' },
     { kind: 'toggle', key: 'cameraShake', label: 'CAMERA SHAKE' },
+    { kind: 'toggle', key: 'zenMode', label: 'ZEN MODE (NO SCORE)' },
     { kind: 'steps', key: 'mouseSensitivity', label: 'MOUSE SENSITIVITY', values: [0.5, 0.75, 1, 1.5, 2, 3] },
     { kind: 'info', label: 'GAMEPAD', text: () => 'NOT DETECTED' },
     { kind: 'back', label: 'BACK' },
@@ -56,7 +57,7 @@ export class SettingsScreen extends Screen {
     const bg = el('div', 'dim-bg');
     bg.appendChild(panel);
     this.root.appendChild(bg);
-    this.rows[8] = { kind: 'info', label: 'GAMEPAD', text: () => (this.gamepadConnected() ? 'DETECTED' : 'NOT DETECTED') };
+    this.rows[this.rows.findIndex((r) => r.label === 'GAMEPAD')] = { kind: 'info', label: 'GAMEPAD', text: () => (this.gamepadConnected() ? 'DETECTED' : 'NOT DETECTED') };
     this.build();
     settings.onChange(() => this.paint());
   }
